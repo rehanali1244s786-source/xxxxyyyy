@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Panel — Kanha-Cam-Bot</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #0d1117;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      color: #c9d1d9;
+      padding: 1rem;
+    }
+
+    /* ── Lock Screen ───────────────────────────────── */
+    #lockScreen {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 14px;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+      text-align: center;
+    }
+
+    #lockScreen .lock-icon { font-size: 2.8rem; margin-bottom: .6rem; }
+    #lockScreen h2 { font-size: 1.1rem; color: #58a6ff; margin-bottom: .3rem; }
+    #lockScreen p  { font-size: .82rem; color: #8b949e; margin-bottom: 1.8rem; }
+
+    .shake {
+      animation: shake .4s ease;
+    }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%      { transform: translateX(-8px); }
+      40%      { transform: translateX(8px); }
+      60%      { transform: translateX(-6px); }
+      80%      { transform: translateX(6px); }
+    }
+
+    /* ── Main Panel ────────────────────────────────── */
+    #mainPanel { display: none; width: 100%; max-width: 440px; }
+
+    .card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 14px;
+      padding: 2.5rem 2rem;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+    }
+
+    .icon { text-align: center; font-size: 2.4rem; margin-bottom: .4rem; }
+
+    h1 {
+      text-align: center;
+      font-size: 1.25rem;
+      color: #58a6ff;
+      margin-bottom: .3rem;
+    }
+
+    .sub {
+      text-align: center;
+      font-size: .82rem;
+      color: #8b949e;
+      margin-bottom: 2rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #0d2b1d;
+      border: 1px solid #238636;
+      color: #56d364;
+      border-radius: 20px;
+      font-size: .75rem;
+      padding: .2rem .8rem;
+      margin-bottom: 1.6rem;
+      text-align: center;
+      width: 100%;
+    }
+
+    label {
+      display: block;
+      font-size: .82rem;
+      color: #8b949e;
+      margin-bottom: .4rem;
+    }
+
+    input {
+      width: 100%;
+      padding: .75rem 1rem;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      color: #c9d1d9;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color .2s;
+    }
+    input:focus { border-color: #58a6ff; }
+    input.err   { border-color: #f85149; }
+
+    .pw-wrap {
+      position: relative;
+    }
+    .pw-wrap input { padding-right: 2.8rem; }
+    .pw-toggle {
+      position: absolute;
+      right: .9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #8b949e;
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 0;
+      width: auto;
+      margin: 0;
+    }
+    .pw-toggle:hover { color: #c9d1d9; }
+
+    button.primary {
+      width: 100%;
+      margin-top: 1.1rem;
+      padding: .8rem;
+      background: #238636;
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s, opacity .2s;
+    }
+    button.primary:hover:not(:disabled) { background: #2ea043; }
+    button.primary:disabled { opacity: .5; cursor: not-allowed; }
+
+    .result {
+      margin-top: 1.4rem;
+      padding: 1rem 1.2rem;
+      border-radius: 8px;
+      text-align: center;
+      font-size: .95rem;
+      display: none;
+    }
+    .result.success { background: #0d2b1d; border: 1px solid #238636; color: #56d364; display: block; }
+    .result.error   { background: #2d1216; border: 1px solid #f85149; color: #f85149; display: block; }
+
+    .code {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: 6px;
+      color: #58a6ff;
+      margin: .6rem 0 .3rem;
+    }
+
+    .steps {
+      margin-top: 1.4rem;
+      padding: 1rem;
+      background: #0d1117;
+      border-radius: 8px;
+      font-size: .8rem;
+      color: #8b949e;
+      line-height: 1.8;
+    }
+    .steps strong { color: #c9d1d9; }
+
+    .logout {
+      display: block;
+      text-align: center;
+      margin-top: 1rem;
+      font-size: .78rem;
+      color: #8b949e;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .logout:hover { color: #f85149; }
+  </style>
+</head>
+<body>
+
+  <!-- ── Lock Screen ─────────────────────────────────── -->
+  <div id="lockScreen">
+    <div class="lock-icon">🔐</div>
+    <h2>Admin Access</h2>
+    <p>Enter your admin key to continue</p>
+
+    <div class="pw-wrap">
+      <input
+        type="password"
+        id="keyInput"
+        placeholder="Enter admin key…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button class="pw-toggle" onclick="togglePw()" title="Show/Hide">👁</button>
+    </div>
+
+    <button class="primary" style="margin-top:1rem" onclick="unlock()">🔓 Unlock Panel</button>
+
+    <div class="result" id="lockResult"></div>
+  </div>
+
+  <!-- ── Main Panel ──────────────────────────────────── -->
+  <div id="mainPanel">
+    <div class="card">
+      <div class="icon">📸</div>
+      <h1>Kanha-Cam-Bot</h1>
+      <p class="sub">Admin Pairing Panel</p>
+
+      <div class="badge">✅ Authenticated — ABDUL111</div>
+
+      <label for="phone">WhatsApp Number <small>(country code, no + or spaces)</small></label>
+      <input
+        type="tel"
+        id="phone"
+        placeholder="e.g. 923114257759"
+        maxlength="15"
+        autocomplete="off"
+      />
+
+      <button class="primary" id="btn" onclick="requestCode()">🔗 Generate Pairing Code</button>
+
+      <div class="result" id="result"></div>
+
+      <div class="steps">
+        <strong>How to link your WhatsApp:</strong><br>
+        1. Enter your number above and click Generate.<br>
+        2. Open WhatsApp → ⋮ → Linked Devices → Link a Device.<br>
+        3. Tap <em>"Link with phone number instead"</em>.<br>
+        4. Enter the 8-digit code shown above.
+      </div>
+
+      <span class="logout" onclick="logout()">🚪 Logout</span>
+    </div>
+  </div>
+
+  <script>
+    const CORRECT_KEY = 'ABDUL111';
+    let sessionKey = sessionStorage.getItem('adminKey') || '';
+
+    // Auto-unlock if key already in session
+    if (sessionKey === CORRECT_KEY) showPanel();
+
+    function togglePw() {
+      const inp = document.getElementById('keyInput');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function unlock() {
+      const val = document.getElementById('keyInput').value.trim();
+
+      if (val === CORRECT_KEY) {
+        sessionStorage.setItem('adminKey', val);
+        sessionKey = val;
+        showPanel();
+      } else {
+        const ls = document.getElementById('lockScreen');
+        const inp = document.getElementById('keyInput');
+        inp.classList.add('err');
+        ls.classList.add('shake');
+        showLockMsg('error', '❌ Wrong admin key. Access denied.');
+        setTimeout(() => {
+          ls.classList.remove('shake');
+          inp.classList.remove('err');
+        }, 500);
+      }
+    }
+
+    function showPanel() {
+      document.getElementById('lockScreen').style.display = 'none';
+      document.getElementById('mainPanel').style.display  = 'block';
+    }
+
+    function logout() {
+      sessionStorage.removeItem('adminKey');
+      location.reload();
+    }
+
+    function showLockMsg(type, html) {
+      const r = document.getElementById('lockResult');
+      r.className = `result ${type}`;
+      r.innerHTML = html;
+    }
+
+    // ── Pairing ────────────────────────────────────────
+    async function requestCode() {
+      const phone  = document.getElementById('phone').value.trim();
+      const btn    = document.getElementById('btn');
+      const result = document.getElementById('result');
+
+      if (!phone || phone.length < 10) {
+        show('error', '⚠️ Enter a valid phone number (minimum 10 digits).');
+        return;
+      }
+
+      btn.disabled    = true;
+      btn.textContent = '⏳ Requesting…';
+      result.className = 'result';
+      result.style.display = 'none';
+
+      try {
+        const res  = await fetch('/api/pair', {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify({ phone, key: CORRECT_KEY }),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          show('error', `❌ ${data.error}`);
+        } else {
+          show('success',
+            `✅ Pairing Code Generated!
+            <div class="code">${data.code}</div>
+            <small>Enter this in WhatsApp → Linked Devices</small>`
+          );
+        }
+      } catch (err) {
+        show('error', `❌ Network error: ${err.message}`);
+      } finally {
+        btn.disabled    = false;
+        btn.textContent = '🔗 Generate Pairing Code';
+      }
+    }
+
+    function show(type, html) {
+      const r = document.getElementById('result');
+      r.className = `result ${type}`;
+      r.innerHTML = html;
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        if (document.getElementById('lockScreen').style.display !== 'none' &&
+            document.getElementById('lockScreen').style.display !== '') {
+          unlock();
+        } else if (document.getElementById('mainPanel').style.display === 'block') {
+          requestCode();
+        } else {
+          unlock();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
